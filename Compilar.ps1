@@ -1,4 +1,5 @@
 #requires -Version 5.1
+param([string]$OutputDirectory = $PSScriptRoot)
 $ErrorActionPreference = 'Stop'
 
 $framework = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319'
@@ -23,7 +24,8 @@ $references = @(
     (Join-Path $gac 'System.Runtime.InteropServices.WindowsRuntime\v4.0_4.0.0.0__b03f5f7f11d50a3a\System.Runtime.InteropServices.WindowsRuntime.dll')
 ) | ForEach-Object { "/reference:$_" }
 $sources = (Join-Path $PSScriptRoot 'BlePrinter.cs'), (Join-Path $PSScriptRoot 'RasterEncoder.cs'), (Join-Path $PSScriptRoot 'ZlibNative.cs'), (Join-Path $PSScriptRoot 'Bridge.cs')
-$output = Join-Path $PSScriptRoot 'MT80-Bluetooth.exe'
+New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$output = Join-Path $OutputDirectory 'MT80-Bluetooth.exe'
 
-& (Join-Path $framework 'csc.exe') /nologo /target:exe /optimize+ "/out:$output" $references $sources
+& (Join-Path $framework 'csc.exe') /nologo /target:exe /platform:x64 /optimize+ "/out:$output" $references $sources
 if ($LASTEXITCODE -ne 0) { throw "El compilador devolvio $LASTEXITCODE." }

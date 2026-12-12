@@ -6,6 +6,16 @@ El 12 de diciembre de 2026 el usuario confirmó que el encabezado real de un doc
 
 ## Usarlo
 
+### Instalador único para otra PC
+
+El archivo `paquete/salida/MT80-USB-Bluetooth-Setup-0.2.0-x64.exe` incluye el controlador oficial firmado, el puente, zlib y una pantalla para buscar la impresora. Sirve para Windows 10 versión 2004 o posterior y Windows 11 **Intel/AMD de 64 bits**. No requiere herramientas de desarrollo en la PC de destino.
+
+Ejecutá el instalador, aceptá UAC y elegí la MT80 en **Configurar MT80 Bluetooth**. La opción predeterminada inicia el puente oculto al iniciar sesión. Para Bluetooth, imprimí en **MT80 Bluetooth**; para USB, conectá el cable y Windows creará la cola **MT80** con el mismo controlador ya preparado. Las dos conexiones pueden coexistir.
+
+Esta primera entrega se compiló y verificó en esta PC, pero aún necesita una instalación completa de validación en otra PC limpia. El instalador nuevo no tiene firma Authenticode propia; los archivos del fabricante mantienen la suya. Detalles de contenido, construcción y pruebas: [paquete/README.md](paquete/README.md).
+
+### Instalación manual de desarrollo
+
 1. Instalá el controlador **MT80** de LuckJingle si todavía no figura en Windows.
 2. Abrí PowerShell como administrador en esta carpeta y ejecutá `.\Instalar.ps1` una vez. Crea la cola **MT80 Bluetooth**.
 3. Abrí **Iniciar.cmd** con tu usuario de Windows y dejá la ventana abierta. Encendé la impresora y cerrá la conexión de la app LuckJingle en el celular si está activa.

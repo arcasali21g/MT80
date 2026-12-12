@@ -6,3 +6,7 @@ respaldo-*/
 .mt80-*/
 *.enviando
 *.pendiente
+.tools/
+paquete/build/
+paquete/salida/
+!paquete/fabricante/*.dll

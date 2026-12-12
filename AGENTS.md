@@ -136,6 +136,28 @@ La prueba de bandas de la página completa se verificó solo **sin imprimir**: 1
 
 ## Referencias y puntos Git anteriores
 
+### Paquete instalador 0.2.0, creado después de confirmar el encabezado
+
+- El usuario pidió un solo paquete para otra PC Windows 10/11 con **USB y Bluetooth**. Se creó `paquete/salida/MT80-USB-Bluetooth-Setup-0.2.0-x64.exe` (~2.4 MB), con fuentes y detalles en `paquete/README.md`. El `.sha256` es opcional para verificar la copia; solo se necesita el EXE para instalar.
+- Soporte declarado: Windows 10 build 19041 / versión 2004 o posterior y Windows 11 **Intel/AMD x64** con .NET Framework 4.8. No afirmar soporte x86 ni ARM64: la DLL zlib y el filtro incluidos son x64. Bluetooth requiere adaptador BLE. La PC de destino no necesita el SDK ni Python.
+- `paquete/fabricante` contiene seis archivos originales del DriverStore: INF, CAT, GPD MT80, manifiesto MT80, XML de pipeline y filtro nativo. Se conservan sin alterar; CAT y DLL tienen firma válida de Xiamen Lujiang. INF versión `12.1.24.72`, fecha 30/06/2026. No editar el INF para personalizar nombres ni invalidar el catálogo.
+- Solo se distribuyen esos archivos oficiales y los propios necesarios. El EXE original NSIS del fabricante no hace falta para esta instalación; no se incluye. Dependencias nativas del filtro y zlib son de Windows, sin dependencia observada del redistribuible VC++.
+- `Compilar.ps1` ahora admite `-OutputDirectory` y compila explícitamente x64. La construcción del paquete no reemplaza el ejecutable de desarrollo que esté imprimiendo. Mantener BLE 20 bytes + 25 ms y raster continuo.
+- `paquete/Configurar.cs` crea una GUI .NET WinForms independiente, sin consola: ejecuta `scan`, permite elegir la dirección y usa `probe` sin imprimir. Guarda `%LOCALAPPDATA%\MT80 Bluetooth\impresora.txt`; no fija la dirección de desarrollo dentro del instalador.
+- Al guardar, inicia `MT80-Bluetooth.exe serve DIRECCION` oculto. `--auto` lee esa configuración y se inicia al logon mediante HKLM Run, en la sesión del usuario y sin privilegios elevados. La ejecución al finalizar Setup usa `runasoriginaluser`. El puente sigue siendo una aplicación interactiva en segundo plano, no un servicio de Session 0.
+- Un listener de otro programa/otra sesión no se considera automáticamente propio. El configurador avisa de conflicto; solo una sesión puede usar el LPR local a la vez. Configuración y documentos siguen siendo por usuario.
+- `Instalar-Colas.ps1` valida versión de Windows/.NET, archivos, manifiesto SHA-256 y firmas antes de cambiar Windows. Requiere token UAC de administrador en la fase de instalación. Usa `pnputil`, registra el INF exacto del DriverStore con `Add-PrinterDriver`, crea LPR/cola Bluetooth y rechaza conflictos. Revierte solo lo recién creado si falla.
+- USB se prepara mediante el paquete PnP; **no se inventa un puerto USB001** si no existe. Windows crea la cola MT80 al conectar la unidad; las colas USB existentes se conservan. El instalador no cambia la impresora predeterminada.
+- La desinstalación detiene solo los ejecutables de su carpeta, quita la cola/puerto Bluetooth si corresponden y su autostart; conserva controlador/cola USB y documentos/registros locales. No borrar DriverStore para desinstalar este puente.
+- Inno Setup 6.7.4 fue descargado del enlace oficial y se verificó su firma Pyrsys B.V. Herramienta local: `D:\Desarrollo\Drivers\MT180\.tools\Inno\ISCC.exe`. No incluir `.tools` en Git ni en la distribución. La compilación es para uso no comercial conforme a esa edición; revisar licencia del compilador si se cambia el uso.
+- Construir: `paquete/Construir-Instalador.ps1 -IsccPath RUTA_ISCC`. El empaquetado tiene lista explícita de archivos y rechaza extras; nunca empaquetar la carpeta de investigación ni datos reales del usuario.
+- `paquete/Verificar-Paquete.ps1` comprueba payload íntegro, firmas, los límites BLE del binario, validación positiva/negativa de direcciones y rechazo de un GPD alterado en una copia. Se ejecutó con éxito, sin instalar colas ni imprimir. Scripts del payload llevan BOM UTF-8 para PowerShell 5.1.
+- Durante la prueba negativa se detectó que un proceso PowerShell 5.1 lanzado desde `Start-Process` bajo PowerShell 7 puede heredar rutas de módulos incompatibles: `Get-FileHash` no aparecía. Los scripts de instalación/desinstalación ahora anteponen `$PSHOME\Modules` a su búsqueda de módulos; repetir este caso si se modifica el lanzador.
+- Se renderizó e inspeccionó la GUI y el binario del payload buscó/detectó la MT80 real con sonda satisfactoria. No hubo impresión de prueba del instalador y las colas actuales permanecieron intactas.
+- **No se probó una instalación completa en una PC limpia.** La prueba de instalación en esta PC se detuvo antes de mutaciones por falta de token de administrador de Windows. `sandbox_permissions=require_escalated` no equivale a elevación UAC. Setup final sí declara `PrivilegesRequired=admin`; no eliminar el guard de administrador para hacer pasar la prueba.
+- **El instalador y ejecutables propios no están firmados con un certificado comercial.** Los componentes oficiales sí mantienen firma válida; no desactivar verificaciones ni políticas de seguridad para instalar.
+- La instalación manual de desarrollo en `D:\Desarrollo\Drivers\MT80` sigue ejecutándose como antes. Crear el paquete no migró esta PC a Program Files ni creó autostart aquí. El siguiente paso es validar instalación/USB/BLE en otra PC y después una página completa/multipágina.
+
 - `bd55656`, etiqueta `primera-impresion-legible`: primera muestra legible.
 - `7dce537`: conservación de trazos finos al reducir ancho y muestra Arial.
 - `1c8c404`: evidencia fotográfica de Arial confirmado.

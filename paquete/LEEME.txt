@@ -1,0 +1,35 @@
+MT80 USB + Bluetooth para Windows 10 y Windows 11 (Intel/AMD de 64 bits)
+
+1. Ejecutá el instalador y aceptá el pedido de permisos de administrador.
+2. Al terminar, abrí Configurar MT80 Bluetooth, encendé la impresora y buscala.
+3. Seleccionala y presioná Guardar y conectar. No hace falta dejar la ventana abierta.
+
+En Word u otra aplicación:
+- MT80 Bluetooth: imprime por Bluetooth, con el puente en segundo plano.
+- MT80: imprime por cable. Windows crea esta cola al enchufar y encender la impresora USB.
+Las dos conexiones pueden quedar instaladas al mismo tiempo. Enviá un trabajo por vez.
+
+El inicio automático permite usar Bluetooth después de volver a iniciar sesión.
+Si lo desactivás, abrí Configurar MT80 Bluetooth y conectá antes de imprimir.
+Cada usuario de Windows puede elegir su impresora desde ese acceso directo.
+Solo una sesión de Windows debe usar el puente Bluetooth a la vez.
+Bluetooth requiere un adaptador con Bluetooth Low Energy y Bluetooth encendido.
+Si LuckJingle está conectada desde el celular, cerrá esa conexión primero.
+
+Requisitos: Windows 10 versión 2004 (build 19041) o posterior, o Windows 11;
+procesador Intel/AMD de 64 bits; .NET Framework 4.8 (incluido en esas versiones).
+El paquete no admite Windows de 32 bits ni Windows ARM64.
+No necesitás Python, el SDK de Windows ni herramientas de desarrollo.
+
+Los archivos del controlador oficial conservan la firma de Xiamen Lujiang.
+El instalador comunitario y el puente no tienen una firma de editor comercial;
+Windows puede mostrar un aviso de editor desconocido al abrir el instalador.
+
+Estado: encabezado real de Word confirmado nítido y continuo en MT80 firmware V1.4.3.
+Todavía falta probar una página completa y varias páginas seguidas con esta versión.
+La transmisión Bluetooth usa paquetes conservadores y puede tardar más de un minuto.
+Que Windows termine de entregar el trabajo no confirma por sí solo la impresión.
+
+Registros: Configurar MT80 Bluetooth > Abrir registros.
+Los documentos fallidos quedan guardados localmente para revisar antes de reenviarlos.
+La desinstalación conserva esos datos y el controlador USB.
