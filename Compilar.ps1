@@ -12,6 +12,9 @@ $metadata = Get-ChildItem -LiteralPath $sdkMetadata -Directory |
     Select-Object -First 1
 
 if (!$metadata) { throw 'No se encontro Windows.winmd. Instala el Windows SDK para compilar.' }
+if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'zlib1.dll'))) {
+    throw 'Falta zlib1.dll en la carpeta del puente MT80.'
+}
 
 $references = @(
     $metadata
@@ -19,7 +22,7 @@ $references = @(
     (Join-Path $gac 'System.Runtime\v4.0_4.0.0.0__b03f5f7f11d50a3a\System.Runtime.dll')
     (Join-Path $gac 'System.Runtime.InteropServices.WindowsRuntime\v4.0_4.0.0.0__b03f5f7f11d50a3a\System.Runtime.InteropServices.WindowsRuntime.dll')
 ) | ForEach-Object { "/reference:$_" }
-$sources = (Join-Path $PSScriptRoot 'BlePrinter.cs'), (Join-Path $PSScriptRoot 'RasterEncoder.cs'), (Join-Path $PSScriptRoot 'Bridge.cs')
+$sources = (Join-Path $PSScriptRoot 'BlePrinter.cs'), (Join-Path $PSScriptRoot 'RasterEncoder.cs'), (Join-Path $PSScriptRoot 'ZlibNative.cs'), (Join-Path $PSScriptRoot 'Bridge.cs')
 $output = Join-Path $PSScriptRoot 'MT80-Bluetooth.exe'
 
 & (Join-Path $framework 'csc.exe') /nologo /target:exe /optimize+ "/out:$output" $references $sources
