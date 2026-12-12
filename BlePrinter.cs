@@ -16,7 +16,9 @@ internal sealed class BlePrinter : IDisposable
     private static readonly Guid NotifyChannel = AssignedUuid("ff01");
     private static readonly Guid WriteChannel = AssignedUuid("ff02");
     private static readonly Guid FlowChannel = AssignedUuid("ff03");
-    private const int RasterPacketLimit = 160;
+    // Larger writes were accepted by Windows but corrupted the Word image
+    // on this MT80. Twenty-byte writes were confirmed legible on paper.
+    private const int RasterPacketLimit = 20;
     private const int RasterPacketDelayMs = 25;
     private BluetoothLEDevice device;
     private GattDeviceService service;
@@ -26,7 +28,7 @@ internal sealed class BlePrinter : IDisposable
     private GattCharacteristic flow;
     private readonly object flowLock = new object();
     private int credits;
-    private int printerMtu;
+    private int printerPayloadLimit;
     private bool disconnected;
     private readonly object responseLock = new object();
     private TaskCompletionSource<byte[]> response;
@@ -105,6 +107,8 @@ internal sealed class BlePrinter : IDisposable
                 throw new IOException("El dispositivo no se identifico como MT80 o D80PRO: " + model);
             Log.Write("Bluetooth conectado: " + printer.device.Name + " (" + model + "), " +
                 printer.PayloadSize + " bytes por paquete con control de flujo y pausa de " + RasterPacketDelayMs + " ms.");
+            Log.Write("Enlace BLE: PDU Windows=" + printer.session.MaxPduSize + ", carga anunciada=" +
+                printer.printerPayloadLimit + ", creditos=" + printer.credits + ", escritura=" + printer.writer.CharacteristicProperties + ".");
             return printer;
         }
         catch
@@ -120,6 +124,14 @@ internal sealed class BlePrinter : IDisposable
         if ((status & 0x02) != 0) throw new IOException("La tapa de la MT80 esta abierta.");
         if ((status & 0x04) != 0) throw new IOException("La MT80 no tiene papel.");
         if ((status & 0x01) != 0) throw new IOException("La MT80 esta ocupada.");
+    }
+
+    public void ReadInfo()
+    {
+        byte[] battery = Query(new byte[] { 0x10, 0xff, 0x50, 0xf1 }, bytes => bytes.Length > 0, 6);
+        Log.Write("Bateria MT80 (respuesta): " + BitConverter.ToString(battery) + ".");
+        byte[] firmware = Query(new byte[] { 0x10, 0xff, 0x20, 0xf1 }, bytes => bytes.Length > 0, 6);
+        Log.Write("Firmware MT80: " + Encoding.ASCII.GetString(firmware).TrimEnd('\0', '\r', '\n') + ".");
     }
 
     public void Send(FileStream job)
@@ -211,7 +223,8 @@ internal sealed class BlePrinter : IDisposable
     {
         get
         {
-            lock (flowLock) return Math.Min(Math.Min((int)session.MaxPduSize, printerMtu) - 3, RasterPacketLimit);
+            // ff03 reports payload bytes; MaxPduSize includes the ATT header.
+            lock (flowLock) return Math.Min(Math.Min((int)session.MaxPduSize - 3, printerPayloadLimit), RasterPacketLimit);
         }
     }
 
@@ -228,7 +241,7 @@ internal sealed class BlePrinter : IDisposable
                 else if (kind == 2 && reader.UnconsumedBufferLength == 2)
                 {
                     int announced = reader.ReadByte() + (reader.ReadByte() << 8);
-                    if (announced >= 23 && announced <= 517) printerMtu = announced;
+                    if (announced >= 20 && announced <= 512) printerPayloadLimit = announced;
                 }
                 Monitor.PulseAll(flowLock);
             }
@@ -256,7 +269,7 @@ internal sealed class BlePrinter : IDisposable
         TimeSpan timeout = TimeSpan.FromSeconds(consume ? 30 : 5);
         lock (flowLock)
         {
-            while (!disconnected && (credits == 0 || printerMtu == 0))
+            while (!disconnected && (credits == 0 || printerPayloadLimit == 0))
             {
                 TimeSpan remaining = timeout - elapsed.Elapsed;
                 if (remaining <= TimeSpan.Zero)
@@ -274,6 +287,7 @@ internal sealed class BlePrinter : IDisposable
         {
             var data = new byte[reader.UnconsumedBufferLength];
             reader.ReadBytes(data);
+            if (data.Length <= 16) Log.Write("Respuesta ff01: " + BitConverter.ToString(data) + ".");
             lock (responseLock)
             {
                 if (response == null) return;

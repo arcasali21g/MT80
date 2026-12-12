@@ -27,7 +27,10 @@ internal static class Bridge
             if (args.Length == 2 && args[0] == "probe")
             {
                 using (var printer = BlePrinter.Connect(BlePrinter.ParseAddress(args[1])))
+                {
                     printer.CheckReady();
+                    printer.ReadInfo();
+                }
                 return 0;
             }
             if (args.Length == 2 && args[0] == "serve")
