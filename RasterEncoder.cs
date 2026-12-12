@@ -7,6 +7,7 @@ using System.Collections.Generic;
 internal static class Mt80Raster
 {
     private const int Mt80A4WidthDots = 1616;
+    private const int Mt80A4HeightDots = 2300;
 
     public static MemoryStream Encode(FileStream job, SortedSet<long> boundaries)
     {
@@ -32,11 +33,13 @@ internal static class Mt80Raster
                     if (widthBytes < 1 || widthBytes > 512 || height < 1 || length > end - (pos + 8))
                         throw new InvalidDataException("Dimensiones raster invalidas o imagen truncada.");
                     int rasterWidthBytes = widthBytes;
+                    int rasterHeight = Math.Min(height, Mt80A4HeightDots);
                     byte[] raster;
-                    if (widthBytes * 8 > Mt80A4WidthDots)
+                    if (widthBytes * 8 > Mt80A4WidthDots || height > Mt80A4HeightDots)
                     {
-                        rasterWidthBytes = (Mt80A4WidthDots + 7) / 8;
-                        raster = FitA4Width(input, pos + 8, widthBytes, height, Mt80A4WidthDots);
+                        int rasterWidthDots = Math.Min(widthBytes * 8, Mt80A4WidthDots);
+                        rasterWidthBytes = (rasterWidthDots + 7) / 8;
+                        raster = FitA4Size(input, pos + 8, widthBytes, height, rasterWidthDots, rasterHeight);
                     }
                     else
                     {
@@ -46,7 +49,7 @@ internal static class Mt80Raster
                     byte[] compressed = ZlibNative.Compress(raster);
                     boundaries.Add(output.Position);
                     output.Write(new byte[] { 0x1f, 0x10, (byte)(rasterWidthBytes >> 8), (byte)rasterWidthBytes,
-                        (byte)(height >> 8), (byte)height, (byte)(compressed.Length >> 24),
+                        (byte)(rasterHeight >> 8), (byte)rasterHeight, (byte)(compressed.Length >> 24),
                         (byte)(compressed.Length >> 16), (byte)(compressed.Length >> 8), (byte)compressed.Length }, 0, 10);
                     output.Write(compressed, 0, compressed.Length);
                     boundaries.Add(output.Position);
@@ -81,20 +84,21 @@ internal static class Mt80Raster
         return 0;
     }
 
-    private static byte[] FitA4Width(byte[] source, int start, int sourceWidthBytes, int height, int targetWidthDots)
+    private static byte[] FitA4Size(byte[] source, int start, int sourceWidthBytes, int sourceHeight,
+        int targetWidthDots, int targetHeight)
     {
         int sourceWidthDots = sourceWidthBytes * 8;
         int targetWidthBytes = (targetWidthDots + 7) / 8;
-        byte[] target = new byte[targetWidthBytes * height];
+        byte[] target = new byte[targetWidthBytes * targetHeight];
         // Each source dot belongs to one output cell. OR dots that share
         // a cell so a one-dot vertical stroke survives width reduction.
         int[] targetColumn = new int[sourceWidthDots];
         for (int x = 0; x < sourceWidthDots; x++)
             targetColumn[x] = x * targetWidthDots / sourceWidthDots;
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < sourceHeight; y++)
         {
             int sourceRow = start + y * sourceWidthBytes;
-            int targetRow = y * targetWidthBytes;
+            int targetRow = (int)((long)y * targetHeight / sourceHeight) * targetWidthBytes;
             for (int x = 0; x < sourceWidthDots; x++)
             {
                 if ((source[sourceRow + (x >> 3)] & (0x80 >> (x & 7))) == 0) continue;
