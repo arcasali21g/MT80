@@ -86,15 +86,20 @@ internal static class Mt80Raster
         int sourceWidthDots = sourceWidthBytes * 8;
         int targetWidthBytes = (targetWidthDots + 7) / 8;
         byte[] target = new byte[targetWidthBytes * height];
+        // Each source dot belongs to one output cell. OR dots that share
+        // a cell so a one-dot vertical stroke survives width reduction.
+        int[] targetColumn = new int[sourceWidthDots];
+        for (int x = 0; x < sourceWidthDots; x++)
+            targetColumn[x] = x * targetWidthDots / sourceWidthDots;
         for (int y = 0; y < height; y++)
         {
             int sourceRow = start + y * sourceWidthBytes;
             int targetRow = y * targetWidthBytes;
-            for (int x = 0; x < targetWidthDots; x++)
+            for (int x = 0; x < sourceWidthDots; x++)
             {
-                int sourceX = (int)((long)x * sourceWidthDots / targetWidthDots);
-                if ((source[sourceRow + (sourceX >> 3)] & (0x80 >> (sourceX & 7))) != 0)
-                    target[targetRow + (x >> 3)] |= (byte)(0x80 >> (x & 7));
+                if ((source[sourceRow + (x >> 3)] & (0x80 >> (x & 7))) == 0) continue;
+                int column = targetColumn[x];
+                target[targetRow + (column >> 3)] |= (byte)(0x80 >> (column & 7));
             }
         }
         return target;

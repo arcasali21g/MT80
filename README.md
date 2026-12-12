@@ -22,3 +22,9 @@ Si la impresora está apagada, ocupada o sin papel, el puente conserva los traba
 `.\Compilar.ps1` genera **MT80-Bluetooth.exe** con .NET Framework y el Windows SDK. Para ejecutar el binario compilado alcanza con Windows 10/11 con Bluetooth LE y el controlador MT80.
 
 La MT80 detectada respondió `MT80T_LJ80CKT` por el servicio GATT `ff00`. Usa `ff02` para datos, `ff01` para respuestas y `ff03` para indicar cuándo puede recibir otro paquete. El puente envía paquetes de hasta 160 bytes y espera al menos 25 ms después de cada paquete de imagen para dar tiempo a que la impresora procese los datos. Convierte los mapas raster al marco zlib de 1 KiB que usa LuckJingle para la MT80 (`1F 10`). Para raster A4 más ancho que 1616 puntos, ajusta cada fila a los 1616 puntos usados por LuckJingle antes de comprimir. Referencias: [LuckJingle MT80](https://www.lujiangtech.com/products/a4-thermal-printer-mt103/), [formato zlib, RFC 1950](https://www.rfc-editor.org/rfc/rfc1950) y [formato DEFLATE, RFC 1951](https://www.rfc-editor.org/rfc/rfc1951).
+
+## Referencia de impresión
+
+La etiqueta Git `primera-impresion-legible` conserva la versión confirmada en papel con `muestras/franja-MT80.prn`. Para usar una copia recién clonada, ejecutá primero `.\Compilar.ps1`. La segunda muestra, `muestras/franja-tipografia.prn`, contiene «MT80» en Arial negrita generado por el controlador de Windows, con los márgenes verticales recortados para ahorrar rollo. Para repetirla con la cola vacía, usá `.\MT80-Bluetooth.exe print-file DIRECCION muestras\franja-tipografia.prn`.
+
+Al reducir de 1680 a 1616 puntos se conserva el negro si dos puntos caen en la misma columna de salida. Esto preserva líneas finas y puede engrosar un borde en un punto.
