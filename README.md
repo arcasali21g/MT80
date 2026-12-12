@@ -1,0 +1,24 @@
+# MT80 Bluetooth para Windows
+
+El puente crea una cola **MT80 Bluetooth** y usa el controlador **MT80** de LuckJingle para preparar el papel y la imagen. Envía sus datos directamente a la impresora por Bluetooth LE. La cola USB existente se puede seguir usando.
+
+## Usarlo
+
+1. Instalá el controlador **MT80** de LuckJingle si todavía no figura en Windows.
+2. Abrí PowerShell como administrador en esta carpeta y ejecutá `.\Instalar.ps1` una vez. Crea la cola **MT80 Bluetooth**.
+3. Abrí **Iniciar.cmd** con tu usuario de Windows y dejá la ventana abierta. Encendé la impresora y cerrá la conexión de la app LuckJingle en el celular si está activa.
+4. En la aplicación desde la que querés imprimir, elegí **MT80 Bluetooth**. Podés desconectar el cable USB.
+
+`Iniciar.cmd` contiene la dirección de la unidad detectada en esta PC. Para usar otra MT80, ejecutá `.\MT80-Bluetooth.exe scan` y copiá su dirección a `MT80_ADDRESS`. El comando `.\MT80-Bluetooth.exe probe DIRECCION` lee el modelo y el estado por Bluetooth sin imprimir.
+
+## Trabajos pendientes
+
+El puente escucha únicamente en `127.0.0.1:515` con el protocolo LPR. Windows puede dar el trabajo por entregado cuando el puente lo recibe. Para saber si llegó a la impresora, mirá la ventana del puente o el archivo `%LOCALAPPDATA%\MT80 Bluetooth\puente.log`.
+
+Si la impresora está apagada, ocupada o sin papel, el puente conserva los trabajos pendientes e intenta de nuevo. Si se pierde la conexión después de empezar a enviar un trabajo, conserva el archivo `.enviando` en `%LOCALAPPDATA%\MT80 Bluetooth\cola`. Revisá si la hoja salió antes de reenviarla desde la aplicación. La carpeta de cola puede contener datos de tus documentos hasta que se confirme la entrega.
+
+## Compilación
+
+`.\Compilar.ps1` genera **MT80-Bluetooth.exe** con .NET Framework y el Windows SDK. Para ejecutar el binario compilado alcanza con Windows 10/11 con Bluetooth LE y el controlador MT80.
+
+La MT80 detectada respondió `MT80T_LJ80CKT` por el servicio GATT `ff00`. Usa `ff02` para datos, `ff01` para respuestas y `ff03` para indicar cuándo puede recibir otro paquete. El puente envía paquetes de hasta 160 bytes y espera al menos 25 ms después de cada paquete de imagen para dar tiempo a que la impresora procese los datos. Convierte los mapas raster al marco zlib de 1 KiB que usa LuckJingle para la MT80 (`1F 10`). Para raster A4 más ancho que 1616 puntos, ajusta cada fila a los 1616 puntos usados por LuckJingle antes de comprimir. Referencias: [LuckJingle MT80](https://www.lujiangtech.com/products/a4-thermal-printer-mt103/), [formato zlib, RFC 1950](https://www.rfc-editor.org/rfc/rfc1950) y [formato DEFLATE, RFC 1951](https://www.rfc-editor.org/rfc/rfc1951).

@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.prn
+!muestras/*.prn
+respaldo-*/
+.mt80-*/
+*.enviando
+*.pendiente
