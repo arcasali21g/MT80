@@ -28,3 +28,6 @@ La MT80 detectada respondió `MT80T_LJ80CKT` por el servicio GATT `ff00`. Usa `f
 La etiqueta Git `primera-impresion-legible` conserva la versión confirmada en papel con `muestras/franja-MT80.prn`. Para usar una copia recién clonada, ejecutá primero `.\Compilar.ps1`. La segunda muestra, `muestras/franja-tipografia.prn`, contiene «MT80» en Arial negrita generado por el controlador de Windows, con los márgenes verticales recortados para ahorrar rollo. Para repetirla con la cola vacía, usá `.\MT80-Bluetooth.exe print-file DIRECCION muestras\franja-tipografia.prn`.
 
 Al reducir de 1680 a 1616 puntos se conserva el negro si dos puntos caen en la misma columna de salida. Esto preserva líneas finas y puede engrosar un borde en un punto.
+
+El 12 de diciembre de 2026 se confirmó en papel que la muestra de Arial imprime MT80 con trazos sólidos por Bluetooth. Las fotos originales del usuario están en `evidencia/2026-12-12-MT80-Arial-detalle.png` y `evidencia/2026-12-12-MT80-Arial-papel.png`. En las fotos el papel aparece invertido respecto de la lectura normal.
+
