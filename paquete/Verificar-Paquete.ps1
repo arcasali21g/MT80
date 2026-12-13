@@ -14,6 +14,10 @@ foreach ($case in @(@('20:22:33:06:A2:E1',0),@('20223306A2E1',0),@('XYZ',2),@('0
     $process = Start-Process -FilePath $gui -ArgumentList '--validar-direccion',$case[0] -WindowStyle Hidden -PassThru -Wait
     if ($process.ExitCode -ne $case[1]) { throw "Validación incorrecta de dirección: $($case[0])" }
 }
+foreach ($invalid in @('XYZ','000000000000')) {
+    $process = Start-Process -FilePath $gui -ArgumentList '--conectar',$invalid -WindowStyle Hidden -PassThru -Wait
+    if ($process.ExitCode -ne 2) { throw 'El asistente aceptó una dirección Bluetooth inválida.' }
+}
 $test = Join-Path $PSScriptRoot ('build\verificacion-'+[Guid]::NewGuid().ToString('N'))
 Copy-Item -LiteralPath $Payload -Destination $test -Recurse
 $image = Join-Path $test 'fabricante\LuckJinglePrinterDriverMT80.gpd'

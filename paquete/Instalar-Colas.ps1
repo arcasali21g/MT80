@@ -31,7 +31,7 @@ try {
     }
     $manifestPath = Join-Path $AppDir 'contenido.json'
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.version -ne '0.2.0' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
+    if ($manifest.version -ne '1.0.1' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
     foreach ($entry in $manifest.files) {
         $root = [IO.Path]::GetFullPath($AppDir).TrimEnd('\') + '\'
         $file = [IO.Path]::GetFullPath((Join-Path $root $entry.name))

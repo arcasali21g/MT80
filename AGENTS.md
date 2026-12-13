@@ -167,3 +167,9 @@ La prueba de bandas de la página completa se verificó solo **sin imprimir**: 1
 - [Manual de MT80 y LED](https://device.report/m/94cb296132896db4752fa45e125a19e570cde9d5da519cd824d87f54f049e861).
 - [RFC 1950: zlib](https://www.rfc-editor.org/rfc/rfc1950), [RFC 1951: DEFLATE](https://www.rfc-editor.org/rfc/rfc1951).
 - Se consultaron proyectos de impresoras similares, entre ellos [thermal-pocket-printer](https://github.com/ChiaraCannolee/thermal-pocket-printer/blob/main/PROTOCOL.md) y [thermoprint](https://github.com/tomLadder/thermoprint/blob/main/REVERSE_ENGINEERING.md). Son referencias de otras unidades/modelos; la confirmación principal de esta configuración proviene del SDK local y del papel observado por el usuario.
+
+### Asistente único 1.0.1 (13 de diciembre de 2026)
+
+- El EXE incorpora una página de búsqueda y selección BLE antes de instalar. El puente extraído temporalmente ejecuta solo `scan`. Si hay varias unidades se exige elegir una. Se puede posponer incluso sin adaptador y preparar ambas conexiones.
+- Una vez preparado el controlador USB por PnP y creada la cola Bluetooth, el asistente invoca `MT80-Configurar.exe --conectar DIRECCION` en la sesión del usuario original. Comparte la sonda y el arranque con el configurador del menú Inicio. Un fallo permite reintentar o completar la conexión más tarde. Ejecutar el instalador con doble clic y aceptar UAC cuando lo solicite.
+- El verificador también comprueba que la entrada del asistente rechace direcciones inválidas. La validación del paquete pasó. En la comprobación actual la búsqueda desde Windows terminó sin detectar ninguna MT80 anunciándose. La instalación nueva completa y la impresión en la PC de destino siguen pendientes.

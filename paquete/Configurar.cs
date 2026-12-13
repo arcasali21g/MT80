@@ -32,6 +32,14 @@ internal static class Configurar
             if (args.Length == 1 && args[0] == "--stop") { StopOwned(); return 0; }
             if (args.Length == 2 && args[0] == "--validar-direccion")
                 return Normalize(args[1]) == null ? 2 : 0;
+            if (args.Length == 2 && args[0] == "--conectar")
+            {
+                string address = Normalize(args[1]);
+                if (address == null) return 2;
+                Connect(address);
+                return 0;
+            }
+            if (args.Length != 0) return 2;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new PrinterForm());
@@ -57,7 +65,14 @@ internal static class Configurar
     {
         return File.Exists(Settings) ? Normalize(File.ReadAllText(Settings)) : null;
     }
-    internal static void Save(string address)
+    internal static void Connect(string address)
+    {
+        Command("probe " + address, 70);
+        if (ReadAddress() != address) StopOwned();
+        Save(address);
+        Start(address);
+    }
+    private static void Save(string address)
     {
         if (Normalize(address) == null) throw new ArgumentException("La dirección Bluetooth no es válida.");
         Directory.CreateDirectory(State);
@@ -196,10 +211,7 @@ internal sealed class PrinterForm : Form
         Busy(true); status.Text = "Comprobando la impresora sin imprimir…";
         try
         {
-            await Task.Run(() => Configurar.Command("probe " + address, 70));
-            if (Configurar.ReadAddress() != address) Configurar.StopOwned();
-            Configurar.Save(address);
-            await Task.Run(() => Configurar.Start(address));
+            await Task.Run(() => Configurar.Connect(address));
             status.Text = "Lista. Elegí MT80 Bluetooth al imprimir. Podés cerrar esta ventana.";
             MessageBox.Show(this, "La impresora quedó configurada.\nEn Word elegí MT80 Bluetooth.\nPara usar el cable elegí MT80.", "MT80 lista", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

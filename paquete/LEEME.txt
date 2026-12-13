@@ -1,8 +1,8 @@
 MT80 USB + Bluetooth para Windows 10 y Windows 11 (Intel/AMD de 64 bits)
 
 1. Ejecutá el instalador y aceptá el pedido de permisos de administrador.
-2. Al terminar, abrí Configurar MT80 Bluetooth, encendé la impresora y buscala.
-3. Seleccionala y presioná Guardar y conectar. No hace falta dejar la ventana abierta.
+2. En el asistente, encendé la MT80 y presioná Buscar impresoras.
+3. Elegí tu unidad y continuá. El asistente comprueba la conexión sin gastar papel. Si preferís conectarla después, podés hacerlo desde Inicio > Configurar MT80 Bluetooth.
 
 En Word u otra aplicación:
 - MT80 Bluetooth: imprime por Bluetooth, con el puente en segundo plano.
