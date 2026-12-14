@@ -1,10 +1,10 @@
-# Instalador MT80 USB + Bluetooth 1.0.1
+# Instalador MT80 USB + Bluetooth 1.0.2
 
-`salida/MT80-USB-Bluetooth-Setup-1.0.1-x64.exe` es el único archivo necesario para llevar a otra PC. El `.sha256` adjunto sirve para comprobar su integridad; no es un requisito de instalación.
+`salida/MT80-USB-Bluetooth-Setup-1.0.2-x64.exe` es el único archivo necesario para llevar a otra PC. El `.sha256` adjunto sirve para comprobar su integridad; no es un requisito de instalación.
 
 ## Instalación en otra PC
 
-1. Windows 10 versión 2004 / build 19041 o posterior, o Windows 11, para **Intel/AMD de 64 bits**. No incluye Windows de 32 bits ni ARM64. Requiere adaptador Bluetooth LE para la conexión inalámbrica y .NET Framework 4.8, incluido en esas versiones de Windows.
+1. Windows 10 versión 1909 / build 18363 o posterior, o Windows 11, para **Intel/AMD de 64 bits**. No incluye Windows de 32 bits ni ARM64. Requiere adaptador Bluetooth LE para la conexión inalámbrica y .NET Framework 4.8, incluido en esas versiones de Windows.
 2. Ejecutar el instalador y aceptar UAC. Se necesita un administrador para agregar el controlador y las colas.
 3. En la pantalla Conexión Bluetooth del asistente, presionar Buscar impresoras, elegir la MT80 encendida y continuar. Si la impresora está apagada, se puede posponer la selección hasta después de instalar. El paquete no contiene la dirección de la impresora de desarrollo: se elige por usuario.
 4. Para Bluetooth elegir **MT80 Bluetooth** al imprimir. Para cable conectar y encender la impresora; Windows crea su cola **MT80** usando el controlador ya preparado. Las dos conexiones pueden coexistir y no hace falta reinstalar para alternar entre ellas.

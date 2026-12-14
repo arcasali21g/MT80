@@ -23,7 +23,7 @@ try {
         throw 'Este paquete requiere Windows para procesadores Intel o AMD de 64 bits.'
     }
     $build = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuildNumber
-    if ($build -lt 19041) { throw 'Se requiere Windows 10 versión 2004 o posterior, o Windows 11.' }
+    if ($build -lt 18363) { throw 'Se requiere Windows 10 versión 1909 o posterior, o Windows 11.' }
     $release = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release
     if ($release -lt 528040) { throw 'Se requiere .NET Framework 4.8. Actualizá Windows antes de instalar.' }
     foreach ($file in @('MT80-Bluetooth.exe','MT80-Configurar.exe','zlib1.dll','fabricante\LuckJinglePrinterDriver.inf','fabricante\LuckJinglePrinterDriver.cat','fabricante\LuckJinglePrinterDriverMT80.gpd','fabricante\LuckJinglePrinterDriverMT80-manifest.ini','fabricante\LuckJinglePrinterDriverRenderFilter.dll','fabricante\LuckJinglePrinterDriverRenderFilter-PipelineConfig.xml')) {
@@ -31,7 +31,7 @@ try {
     }
     $manifestPath = Join-Path $AppDir 'contenido.json'
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.version -ne '1.0.1' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
+    if ($manifest.version -ne '1.0.2' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
     foreach ($entry in $manifest.files) {
         $root = [IO.Path]::GetFullPath($AppDir).TrimEnd('\') + '\'
         $file = [IO.Path]::GetFullPath((Join-Path $root $entry.name))

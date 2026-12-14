@@ -4,7 +4,7 @@
 #ifndef OutputDir
   #error OutputDir must be passed by Construir-Instalador.ps1
 #endif
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 [Setup]
 AppId={{C8B7AF12-583E-48EA-BF1A-FD10291E80BB}
 AppName=MT80 USB + Bluetooth
@@ -15,7 +15,7 @@ DefaultGroupName=MT80 Bluetooth
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
-MinVersion=10.0.19041
+MinVersion=10.0.18363
 OutputDir={#OutputDir}
 OutputBaseFilename=MT80-USB-Bluetooth-Setup-{#AppVersion}-x64
 Compression=lzma2

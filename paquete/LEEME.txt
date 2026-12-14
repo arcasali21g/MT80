@@ -16,7 +16,7 @@ Solo una sesión de Windows debe usar el puente Bluetooth a la vez.
 Bluetooth requiere un adaptador con Bluetooth Low Energy y Bluetooth encendido.
 Si LuckJingle está conectada desde el celular, cerrá esa conexión primero.
 
-Requisitos: Windows 10 versión 2004 (build 19041) o posterior, o Windows 11;
+Requisitos: Windows 10 versión 1909 (build 18363) o posterior, o Windows 11;
 procesador Intel/AMD de 64 bits; .NET Framework 4.8 (incluido en esas versiones).
 El paquete no admite Windows de 32 bits ni Windows ARM64.
 No necesitás Python, el SDK de Windows ni herramientas de desarrollo.
