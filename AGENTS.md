@@ -179,3 +179,10 @@ La prueba de bandas de la página completa se verificó solo **sin imprimir**: 1
 - El usuario mostró una captura de la PC de destino con Windows 10 Pro versión 1909, compilación 18363.1556. El instalador 1.0.1 rechazó ese sistema antes de mostrar el asistente porque exigía compilación 19041. El mensaje de Inno también puede señalar arquitectura no admitida; todavía falta corroborar si esa PC es x64.
 - El paquete 1.0.2 permite desde Windows 10 compilación 18363 en Inno, el script y el manifiesto. Windows 10 1909 incluye .NET Framework 4.8 según Microsoft; las API GattSession utilizadas aparecieron desde la compilación 15063. Esto justifica ampliar el umbral, pero la instalación e impresión de USB/BLE en esa PC siguen pendientes.
 - La construcción y Verificar-Paquete.ps1 pasaron en la PC de desarrollo. El filtro oficial y zlib incluidos son x64, por lo que no hay soporte para Windows de 32 bits. No afirmar que el error quedó resuelto en la PC de destino sin repetir allí la instalación.
+
+### Instalación real en Windows 10 1909, corrección 1.0.3 (14 de diciembre de 2026)
+
+- La PC de destino es x64, Windows 10 Pro 1909 build 18363.1556. El instalador 1.0.2 llegó a la fase de colas, pero Inno mostró un error de ejecución.
+- El registro entregado en `Z:\instalacion.log` estaba accesible en esta PC como `\\ARCANAS\hddnas\instalacion.log`. Dos intentos mostraron que `pnputil` agregó el paquete y lo publicó como `oem34.inf`, con texto de que estaba actualizado en todos los destinos aplicables, pero terminó con código 259. El script trató el 259 como error y no llegó a crear las colas.
+- Microsoft documenta 259 (`ERROR_NO_MORE_ITEMS`) para `pnputil /add-driver /install` cuando no hay dispositivos coincidentes o ya usan un controlador mejor. La versión 1.0.3 acepta ese código y, antes de continuar, exige encontrar en DriverStore el INF idéntico por SHA-256. Mantiene el rechazo de otros códigos y la reversión de cola/puerto nuevos si falla.
+- Sigue pendiente confirmar en esa PC la creación de ambas colas y la impresión física USB/BLE desde Word. No confundir la aceptación de `pnputil` con esa validación final.

@@ -4,7 +4,7 @@
 #ifndef OutputDir
   #error OutputDir must be passed by Construir-Instalador.ps1
 #endif
-#define AppVersion "1.0.2"
+#define AppVersion "1.0.3"
 [Setup]
 AppId={{C8B7AF12-583E-48EA-BF1A-FD10291E80BB}
 AppName=MT80 USB + Bluetooth

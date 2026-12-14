@@ -1,6 +1,6 @@
-# Instalador MT80 USB + Bluetooth 1.0.2
+# Instalador MT80 USB + Bluetooth 1.0.3
 
-`salida/MT80-USB-Bluetooth-Setup-1.0.2-x64.exe` es el único archivo necesario para llevar a otra PC. El `.sha256` adjunto sirve para comprobar su integridad; no es un requisito de instalación.
+`salida/MT80-USB-Bluetooth-Setup-1.0.3-x64.exe` es el único archivo necesario para llevar a otra PC. El `.sha256` adjunto sirve para comprobar su integridad; no es un requisito de instalación.
 
 ## Instalación en otra PC
 

@@ -31,7 +31,7 @@ try {
     }
     $manifestPath = Join-Path $AppDir 'contenido.json'
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.version -ne '1.0.2' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
+    if ($manifest.version -ne '1.0.3' -or $manifest.architecture -ne 'AMD64') { throw 'El manifiesto del paquete no es compatible.' }
     foreach ($entry in $manifest.files) {
         $root = [IO.Path]::GetFullPath($AppDir).TrimEnd('\') + '\'
         $file = [IO.Path]::GetFullPath((Join-Path $root $entry.name))
@@ -51,12 +51,13 @@ try {
     $result = & "$env:windir\System32\pnputil.exe" /add-driver $inf /install 2>&1
     $driverExitCode = $LASTEXITCODE
     $result | ForEach-Object { Write-InstallLog ([string]$_) }
-    if ($driverExitCode -notin @(0,3010)) { throw "Windows no pudo preparar el controlador del fabricante (código $driverExitCode)." }
+    # PnPUtil returns 259 when the INF is staged but no connected USB device needs updating.
+    if ($driverExitCode -notin @(0,259,3010)) { throw "Windows no pudo preparar el controlador del fabricante (código $driverExitCode)." }
+    $expectedHash = (Get-FileHash -LiteralPath $inf -Algorithm SHA256).Hash
+    $storeInf = Get-ChildItem -Path "$env:windir\System32\DriverStore\FileRepository\luckjingleprinterdriver.inf_amd64_*\LuckJinglePrinterDriver.inf" -File |
+        Where-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -eq $expectedHash } | Select-Object -First 1
+    if (!$storeInf) { throw 'El paquete MT80 no aparece en el almacén de controladores de Windows.' }
     if (!(Get-PrinterDriver -Name 'MT80' -ErrorAction SilentlyContinue)) {
-        $expectedHash = (Get-FileHash -LiteralPath $inf -Algorithm SHA256).Hash
-        $storeInf = Get-ChildItem -Path "$env:windir\System32\DriverStore\FileRepository\luckjingleprinterdriver.inf_amd64_*\LuckJinglePrinterDriver.inf" -File |
-            Where-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -eq $expectedHash } | Select-Object -First 1
-        if (!$storeInf) { throw 'El paquete MT80 no aparece en el almacén de controladores de Windows.' }
         Add-PrinterDriver -Name 'MT80' -InfPath $storeInf.FullName
     }
     $printer = Get-Printer -Name $queueName -ErrorAction SilentlyContinue
